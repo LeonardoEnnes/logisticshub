@@ -33,4 +33,26 @@ public class PedidoService {
                 .map(PedidoResponseDTO::new)
                 .toList();
     }
+
+    @Transactional
+    public PedidoResponseDTO atualizarStatus(Long id, String novoStatus) {
+        Pedido pedido = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Pedido não encontrado com ID: " + id));
+        
+        try {
+            pedido.setStatus(Pedido.StatusPedido.valueOf(novoStatus.toUpperCase()));
+        } catch (IllegalArgumentException e) {
+            throw new RuntimeException("Status inválido. Use: CRIADO, EM_TRANSITO, ENTREGUE ou CANCELADO");
+        }
+        
+        return new PedidoResponseDTO(repository.save(pedido));
+    }
+
+    @Transactional
+    public void deletarPedido(Long id) {
+        if (!repository.existsById(id)) {
+            throw new RuntimeException("Pedido não encontrado com ID: " + id);
+        }
+        repository.deleteById(id);
+    }
 }
